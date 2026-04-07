@@ -1,0 +1,178 @@
+services:
+  api_gateway:
+    build: ./api_gateway
+    container_name: kiemtra01_api_gateway
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+      CUSTOMER_SERVICE_URL: http://customer_service:3001
+      STAFF_SERVICE_URL: http://staff_service:3002
+      LAPTOP_SERVICE_URL: http://laptop_service:3003
+      MOBILE_SERVICE_URL: http://mobile_service:3004
+      CLOTHES_SERVICE_URL: http://clothes_service:3005
+    depends_on:
+      - customer_service
+      - staff_service
+      - laptop_service
+      - mobile_service
+      - clothes_service
+
+  customer_service:
+    build: ./customer_service
+    container_name: kiemtra01_customer_service
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      DB_HOST: mysql_customer
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: rootpassword
+      DB_NAME: customer_db
+      JWT_SECRET: customer-secret-key
+      LAPTOP_SERVICE_URL: http://laptop_service:3003
+      MOBILE_SERVICE_URL: http://mobile_service:3004
+      CLOTHES_SERVICE_URL: http://clothes_service:3005
+    depends_on:
+      - mysql_customer
+      - laptop_service
+      - mobile_service
+      - clothes_service
+
+  staff_service:
+    build: ./staff_service
+    container_name: kiemtra01_staff_service
+    ports:
+      - "3002:3002"
+    environment:
+      PORT: 3002
+      DB_HOST: mysql_staff
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: rootpassword
+      DB_NAME: staff_db
+      JWT_SECRET: staff-secret-key
+      LAPTOP_SERVICE_URL: http://laptop_service:3003
+      MOBILE_SERVICE_URL: http://mobile_service:3004
+      CLOTHES_SERVICE_URL: http://clothes_service:3005
+    depends_on:
+      - mysql_staff
+      - laptop_service
+      - mobile_service
+      - clothes_service
+
+  laptop_service:
+    build: ./laptop_service
+    container_name: kiemtra01_laptop_service
+    ports:
+      - "3003:3003"
+    environment:
+      PORT: 3003
+      DB_HOST: postgres_laptop
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgrespassword
+      DB_NAME: laptop_db
+    depends_on:
+      - postgres_laptop
+
+  mobile_service:
+    build: ./mobile_service
+    container_name: kiemtra01_mobile_service
+    ports:
+      - "3004:3004"
+    environment:
+      PORT: 3004
+      DB_HOST: postgres_mobile
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgrespassword
+      DB_NAME: mobile_db
+    depends_on:
+      - postgres_mobile
+
+  clothes_service:
+    build: ./clothes_service
+    container_name: kiemtra01_clothes_service
+    ports:
+      - "3005:3005"
+    environment:
+      PORT: 3005
+      DB_HOST: postgres_clothes
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgrespassword
+      DB_NAME: clothes_db
+    depends_on:
+      - postgres_clothes
+
+  frontend:
+    build: ./frontend
+    container_name: kiemtra01_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api_gateway
+
+  mysql_customer:
+    image: mysql:8.0
+    container_name: kiemtra01_mysql_customer
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: customer_db
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_customer_data:/var/lib/mysql
+
+  mysql_staff:
+    image: mysql:8.0
+    container_name: kiemtra01_mysql_staff
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: staff_db
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_staff_data:/var/lib/mysql
+
+  postgres_laptop:
+    image: postgres:16
+    container_name: kiemtra01_postgres_laptop
+    environment:
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: laptop_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_laptop_data:/var/lib/postgresql/data
+
+  postgres_mobile:
+    image: postgres:16
+    container_name: kiemtra01_postgres_mobile
+    environment:
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: mobile_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_mobile_data:/var/lib/postgresql/data
+
+  postgres_clothes:
+    image: postgres:16
+    container_name: kiemtra01_postgres_clothes
+    environment:
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: clothes_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_clothes_data:/var/lib/postgresql/data
+
+volumes:
+  mysql_customer_data:
+  mysql_staff_data:
+  postgres_laptop_data:
+  postgres_mobile_data:
+  postgres_clothes_data:
